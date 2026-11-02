@@ -6,12 +6,12 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.robots.DriveBot;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 
@@ -19,7 +19,7 @@ import com.pedropathing.follower.ManualDrive;
 public class DrivePedro extends LinearOpMode{
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose shootPose = p.of(57.49, 27.17, 90);
+    private final Pose shootPose = p.of(56, 28.44, 180);
     private enum Mode{
         MANUAL,
         AUTOMATIC
@@ -29,9 +29,8 @@ public class DrivePedro extends LinearOpMode{
     @Override
     public void runOpMode() {
 
+        Scheduler.reset();
         follower = Constants.create(hardwareMap);
-
-        DriveBot robot = new DriveBot(this);
 
         telemetry.addLine("waiting for start");
         telemetry.update();
@@ -43,8 +42,10 @@ public class DrivePedro extends LinearOpMode{
 
         while (opModeIsActive()) {
             follower.update();
-            com.pedropathing.ivy.Scheduler.execute();
+            Scheduler.execute();
             Pose robotPose = follower.pose();
+
+            boolean goToShoot = gamepad1.left_trigger > 0.5;
 
             switch(currentMode){
                 case MANUAL:
@@ -52,30 +53,29 @@ public class DrivePedro extends LinearOpMode{
                             -gamepad1.left_stick_y,
                             gamepad1.left_stick_x,
                             gamepad1.right_stick_x,
-                            follower.pose().heading()
+                            robotPose.heading()
                     );
                     follower.manual(powers);
 
-                    if(gamepad1.a){
+                    if(goToShoot){
                         schedule(follow(follower, line(robotPose, shootPose).linear(robotPose, shootPose)));
                         currentMode = Mode.AUTOMATIC;
                     }
                     break;
                 case AUTOMATIC:
-                    if(Math.abs(gamepad1.left_stick_y)>0.1 || Math.abs(gamepad1.left_stick_x)>0.1 || Math.abs(gamepad1.right_stick_x)>0.1){
-                        com.pedropathing.ivy.Scheduler.reset();
-                        currentMode = Mode.MANUAL;
-                    }
-
-                    if(!follower.mode().equals("FOLLOW")){
+                    if(!goToShoot){
+                        Scheduler.reset();
                         currentMode = Mode.MANUAL;
                     }
                     break;
             }
 
+            telemetry.addData("Mode", currentMode);
+            telemetry.addData("Follower Mode", follower.mode());
             telemetry.addData("Robot X", robotPose.x());
             telemetry.addData("Robot Y", robotPose.y());
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
+            telemetry.update();
         }
     }
 }

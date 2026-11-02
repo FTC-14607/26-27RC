@@ -21,7 +21,7 @@ public class SampleAutoPathing extends OpMode {
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
     private final Pose startPose = p.of(56, 8, 90);
-    private final Pose shootPose = p.of(56, 28.441838649155716, 180);
+    private final Pose shootPose = p.of(56, 18, 90);
     private final Pose spinStartPose = p.of(56, 8, 90);
     private final Pose spinMidPose = p.of(56, 8, 270);
     private final Pose spinEndPose = p.of(56, 8, 90);

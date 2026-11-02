@@ -17,6 +17,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
+    //save ending pose for teleop
+    public static com.pedropathing.math.Pose savedPose = new com.pedropathing.math.Pose(56, 28.44, Math.toRadians(180));
     public static Follower create(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),

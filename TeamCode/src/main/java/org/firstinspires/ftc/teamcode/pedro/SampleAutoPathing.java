@@ -9,7 +9,10 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.pedropathing.ivy.Scheduler;
+
+import static com.pedropathing.api.Paths.path;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 @Autonomous(name="SampleAutoPathing")
@@ -19,16 +22,25 @@ public class SampleAutoPathing extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
     private final Pose startPose = p.of(56, 8, 90);
     private final Pose shootPose = p.of(56, 28.441838649155716, 180);
+    private final Pose spinStartPose = p.of(56, 8, 90);
+    private final Pose spinMidPose = p.of(56, 8, 270);
+    private final Pose spinEndPose = p.of(56, 8, 90);
 
     private Path startToScore(){
         return line(startPose, shootPose).linear(startPose, shootPose);
+    }
+
+    private Path spin(){
+        return path(
+                line(spinStartPose, spinMidPose).linear(spinStartPose, spinMidPose),
+                line(spinMidPose, spinEndPose).linear(spinMidPose, spinEndPose));
     }
 
     @Override
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
+        follower.setPose(spinStartPose);
         follower.update();
     }
 
@@ -41,5 +53,11 @@ public class SampleAutoPathing extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
+    }
+
+    //save ending pose for teleop
+    @Override
+    public void stop(){
+        Constants.savedPose = follower.pose();
     }
 }

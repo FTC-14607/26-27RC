@@ -98,12 +98,12 @@ public class SampleAutoPathing extends OpMode {
                 catapultMotorRight.setPower(0.2));
          */
 
-        return null; //placeholder bc idk how to do ts the code above won't work
+        return waitMs(2000); //placeholder bc idk how to do ts the code above won't work
         //i think you need smth with like lambda expressions, but idk how to do that
     }
 
     public Command intake(){
-        return null;
+        return waitMs(3000);
     }
 
     @Override

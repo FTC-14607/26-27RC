@@ -27,13 +27,15 @@ public class SampleAutoPathing extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
     private final Pose startPose = p.of(56, 8, 90);
     private final Pose shootPose = p.of(56.85, 28.99, 90);
-    private final Pose intakeF1 = p.of(12.13, 15.26, 270);
-    private final Pose shootPose2 = p.of(56.72, 28.78, 90);
-    private final Pose intakeF2 = p.of(12.9, 47.01, 180);
-    private final Pose shootPose3mid = p.of(40.26, 110.88, 90);
-    private final Pose shootPose3 = p.of(57.26, 112.47, 270);
-    private final Pose intakeF3 = p.of(47.13, 129.09, 90);
-    private final Pose shootPose4 = p.of(57.33, 112.72, 270);
+    private final Pose intake1 = p.of(12.13, 15.26, 270);
+    private final Pose shoot2Mid = p.of(25.81, 94.73, 90);
+    private final Pose shoot2 = p.of(57.26, 112.47, 270);
+    private final Pose intakeF1Mid = p.of(25.2, 97.33, 270);
+    private final Pose intakeF1 = p.of(15.63, 46.43, 180);
+    private final Pose shoot3Mid = p.of(27.75, 93.34, 0);
+    private final Pose shoot3 = p.of(57.79, 111.55, 270);
+    private final Pose intakeF3 = p.of(46.52, 129.67, 90);
+    private final Pose shoot4 = p.of(57.95, 114, 270);
 
     @Override
     public void init() {
@@ -56,26 +58,32 @@ public class SampleAutoPathing extends OpMode {
     private Path startToScore(){
         return line(startPose, shootPose).linear(startPose, shootPose);
     }
-    private Path scoreToIntake(){
-        return line(shootPose, intakeF1).linear(shootPose, intakeF1);
+    private Path scoreToIntakeFloor(){
+        return line(shootPose, intake1).linear(shootPose, intake1);
+    }
+    private Path secondShootMid(){
+        return line(intake1, shoot2Mid).linear(intake1, shoot2Mid);
     }
     private Path secondShoot(){
-        return line(intakeF1, shootPose2).linear(intakeF1, shootPose2);
+        return line(shoot2Mid, shoot2).linear(shoot2Mid, shoot2);
     }
-    private Path secondShootCont(){
-        return line(shootPose2, intakeF2).linear(shootPose2, intakeF2);
+    private Path intakeFlower1Mid(){
+        return line(shoot2, intakeF1Mid).linear(shoot2, intakeF1Mid);
+    }
+    private Path intakeFlower1(){
+        return line(intakeF1Mid, intakeF1).linear(intakeF1Mid, intakeF1);
+    }
+    private Path thirdShootMid(){
+        return line(intakeF1, shoot3Mid).linear(intakeF1, shoot3Mid);
     }
     private Path thirdShoot(){
-        return line(intakeF2, shootPose3mid).linear(intakeF2, shootPose3mid);
+        return line(shoot3Mid, shoot3).linear(shoot3Mid, shoot3);
     }
-    private Path thirdShootCont(){
-        return line(shootPose3mid, shootPose3).linear(shootPose3mid, shootPose3);
+    private Path intakeFlower3(){
+        return line(shoot3, intakeF3).linear(shoot3, intakeF3);
     }
-    private Path contShoot(){
-        return line(shootPose3, intakeF3).linear(shootPose3, intakeF3);
-    }
-    private Path contShoot2(){
-        return line(intakeF3, shootPose4).linear(intakeF3, shootPose4);
+    private Path fourthShoot(){
+        return line(intakeF3, shoot4).linear(intakeF3, shoot4);
     }
 
     public Command score(){
@@ -94,23 +102,29 @@ public class SampleAutoPathing extends OpMode {
         //i think you need smth with like lambda expressions, but idk how to do that
     }
 
+    public Command intake(){
+        return null;
+    }
+
     @Override
     public void start(){
         schedule(sequential(
                 follow(follower, startToScore()),
                 score(),
-                follow(follower, scoreToIntake()),
-                //intake
+                follow(follower, scoreToIntakeFloor()),
+                intake(),
+                follow(follower, secondShootMid()),
                 follow(follower, secondShoot()),
                 score(),
-                follow(follower, secondShootCont()),
-                //intake
+                follow(follower, intakeFlower1Mid()),
+                follow(follower, intakeFlower1()),
+                intake(),
+                follow(follower, thirdShootMid()),
                 follow(follower, thirdShoot()),
-                follow(follower, thirdShootCont()),
                 score(),
-                follow(follower, contShoot()),
-                //intake
-                follow(follower, contShoot2()),
+                follow(follower, intakeFlower3()),
+                intake(),
+                follow(follower, fourthShoot()),
                 score()
         ));
     }

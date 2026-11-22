@@ -27,11 +27,13 @@ public class SampleAutoPathing extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
     private final Pose startPose = p.of(56, 8, 90);
     private final Pose shootPose = p.of(56.85, 28.99, 90);
-    private final Pose shootIntake = p.of(12.13, 15.26, 270);
-    private final Pose shootPose2 = p.of(29.1, 84.87, 77);
-    private final Pose shootPose2Cont = p.of(57.94, 111.81, 270);
-    private final Pose shootPose3 = p.of(47.06, 130, 90);
-    private final Pose shoot3 = p.of(57.9, 111.83, 270);
+    private final Pose intakeF1 = p.of(12.13, 15.26, 270);
+    private final Pose shootPose2 = p.of(56.72, 28.78, 90);
+    private final Pose intakeF2 = p.of(12.9, 47.01, 180);
+    private final Pose shootPose3mid = p.of(40.26, 110.88, 90);
+    private final Pose shootPose3 = p.of(57.26, 112.47, 270);
+    private final Pose intakeF3 = p.of(47.13, 129.09, 90);
+    private final Pose shootPose4 = p.of(57.33, 112.72, 270);
 
     @Override
     public void init() {
@@ -55,20 +57,25 @@ public class SampleAutoPathing extends OpMode {
         return line(startPose, shootPose).linear(startPose, shootPose);
     }
     private Path scoreToIntake(){
-        return line(shootPose, shootIntake).linear(shootPose, shootIntake);
+        return line(shootPose, intakeF1).linear(shootPose, intakeF1);
     }
     private Path secondShoot(){
-        return line(shootIntake, shootPose2).linear(shootIntake, shootPose2);
+        return line(intakeF1, shootPose2).linear(intakeF1, shootPose2);
     }
     private Path secondShootCont(){
-        return line(shootPose2, shootPose2Cont).linear(shootPose2, shootPose2Cont);
+        return line(shootPose2, intakeF2).linear(shootPose2, intakeF2);
     }
     private Path thirdShoot(){
-        return line(shootPose2Cont, shootPose3).linear(shootPose2Cont, shootPose3);
+        return line(intakeF2, shootPose3mid).linear(intakeF2, shootPose3mid);
     }
-
     private Path thirdShootCont(){
-        return line(shootPose3, shoot3).linear(shootPose3, shoot3);
+        return line(shootPose3mid, shootPose3).linear(shootPose3mid, shootPose3);
+    }
+    private Path contShoot(){
+        return line(shootPose3, intakeF3).linear(shootPose3, intakeF3);
+    }
+    private Path contShoot2(){
+        return line(intakeF3, shootPose4).linear(intakeF3, shootPose4);
     }
 
     public Command score(){
@@ -93,11 +100,17 @@ public class SampleAutoPathing extends OpMode {
                 follow(follower, startToScore()),
                 score(),
                 follow(follower, scoreToIntake()),
+                //intake
                 follow(follower, secondShoot()),
-                follow(follower, secondShootCont()),
                 score(),
+                follow(follower, secondShootCont()),
+                //intake
                 follow(follower, thirdShoot()),
                 follow(follower, thirdShootCont()),
+                score(),
+                follow(follower, contShoot()),
+                //intake
+                follow(follower, contShoot2()),
                 score()
         ));
     }

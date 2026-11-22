@@ -23,7 +23,7 @@ public class SampleAutoPathing extends OpMode {
 
     private Follower follower;
 
-    private DcMotor catapultMotorLeft, catapultMotorRight;
+//    private DcMotor catapultMotorLeft, catapultMotorRight;
     private final PoseFactory p = PoseFactory.degrees();
     private final Pose startPose = p.of(56, 8, 90);
     private final Pose shootPose = p.of(56.85, 28.99, 90);
@@ -44,15 +44,15 @@ public class SampleAutoPathing extends OpMode {
         follower.setPose(startPose);
         follower.update();
 
-        catapultMotorLeft = hardwareMap.get(DcMotor.class, "catapultMotorLeft");
-        catapultMotorRight = hardwareMap.get(DcMotor.class, "catapultMotorRight");
-
-        //test these
-        catapultMotorLeft.setDirection(DcMotor.Direction.REVERSE);
-        catapultMotorRight.setDirection(DcMotor.Direction.FORWARD);
-
-        catapultMotorLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        catapultMotorRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        catapultMotorLeft = hardwareMap.get(DcMotor.class, "catapultMotorLeft");
+//        catapultMotorRight = hardwareMap.get(DcMotor.class, "catapultMotorRight");
+//
+//        //test these
+//        catapultMotorLeft.setDirection(DcMotor.Direction.REVERSE);
+//        catapultMotorRight.setDirection(DcMotor.Direction.FORWARD);
+//
+//        catapultMotorLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        catapultMotorRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
     private Path startToScore(){

@@ -36,6 +36,7 @@ public class SampleAutoPathing extends OpMode {
     private final Pose shoot3 = p.of(57.79, 111.55, 270);
     private final Pose intakeF3 = p.of(46.52, 129.67, 90);
     private final Pose shoot4 = p.of(57.95, 114, 270);
+    private final Pose park = p.of(7.17, 114.71, 180);
 
     @Override
     public void init() {
@@ -85,6 +86,9 @@ public class SampleAutoPathing extends OpMode {
     private Path fourthShoot(){
         return line(intakeF3, shoot4).linear(intakeF3, shoot4);
     }
+    private Path park(){
+        return line(shoot4, park).linear(shoot4, park);
+    }
 
     public Command score(){
         /*return sequential(
@@ -125,7 +129,8 @@ public class SampleAutoPathing extends OpMode {
                 follow(follower, intakeFlower3()),
                 intake(),
                 follow(follower, fourthShoot()),
-                score()
+                score(),
+                follow(follower, park())
         ));
     }
 

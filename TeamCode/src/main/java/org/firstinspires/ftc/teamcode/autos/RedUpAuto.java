@@ -30,24 +30,24 @@ public class RedUpAuto extends LinearOpMode {
     private final Pose start = poseFactory.of(56, 9.0623, 90);
     private final Pose path1 = poseFactory.of(56.8498, 28.9887, 90);
     private final Pose point2Start = poseFactory.of(56.8498, 28.9887, 90);
-    private final Pose point2 = poseFactory.of(9.5821, 11.0146, 270);
-    private final Pose point3Start = poseFactory.of(9.5821, 11.0146, 270);
-    private final Pose point3 = poseFactory.of(26.7021, 95.1756, 90);
-    private final Pose point4Start = poseFactory.of(26.7021, 95.1756, 90);
+    private final Pose point2 = poseFactory.of(11.2818, 11.0146, 270);
+    private final Pose point3Start = poseFactory.of(11.2818, 11.0146, 270);
+    private final Pose point3 = poseFactory.of(25.6398, 96.8752, 90);
+    private final Pose point4Start = poseFactory.of(25.6398, 96.8752, 90);
     private final Pose point4 = poseFactory.of(57.2592, 112.4669, 270);
     private final Pose point5Start = poseFactory.of(57.2592, 112.4669, 270);
     private final Pose point5 = poseFactory.of(25.199, 97.332, 270);
     private final Pose point6Start = poseFactory.of(25.199, 97.332, 270);
     private final Pose point6 = poseFactory.of(12.2347, 48.3443, 180);
-    private final Pose point7Start = poseFactory.of(12.2347, 48.3443, 200);
+    private final Pose point7Start = poseFactory.of(12.2347, 48.3443, 190);
     private final Pose point7 = poseFactory.of(27.7459, 93.3375, 0);
     private final Pose point8Start = poseFactory.of(27.7459, 93.3375, 0);
     private final Pose point8 = poseFactory.of(57.7923, 111.5474, 270);
     private final Pose point9Start = poseFactory.of(57.7923, 111.5474, 270);
     private final Pose point9 = poseFactory.of(45.6679, 129.8833, 90);
     private final Pose point10Start = poseFactory.of(45.6679, 129.8833, 90);
-    private final Pose point10 = poseFactory.of(58.3777, 111.664, 270);
-    private final Pose point11Start = poseFactory.of(58.3777, 111.664, 270);
+    private final Pose point10 = poseFactory.of(58.5902, 112.089, 270);
+    private final Pose point11Start = poseFactory.of(58.5902, 112.089, 270);
     private final Pose point11 = poseFactory.of(10.5668, 115.9821, 180);
 
     public Command autoRoutine() {
@@ -83,6 +83,7 @@ public class RedUpAuto extends LinearOpMode {
         follower.update();
 
         waitForStart();
+        instant(() -> robot.setCatapultPower(0.8));
         schedule(autoRoutine());
 
         while(opModeIsActive()){
@@ -150,15 +151,16 @@ public class RedUpAuto extends LinearOpMode {
         return sequential(
                 instant(() -> robot.setCatapultPower(-0.9)),
                 waitMs(250),
-                instant(() -> robot.setCatapultPower(0.9)),
-                waitMs(200),
                 instant(() -> robot.setCatapultPower(0))
         );
     }
 
     public Command intake(){
         return sequential(
-                instant(() -> robot.setIntakePower(1.0)),
+                instant(() -> robot.setCatapultPower(0.9)),
+                waitMs(250),
+                instant(() -> robot.setCatapultPower(0.8)),
+                instant(() -> robot.setIntakePower(0.6)),
                 waitMs(1500),
                 instant(() -> robot.setIntakePower(0))
         );

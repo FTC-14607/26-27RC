@@ -83,6 +83,7 @@ public class RedUpAuto extends LinearOpMode {
         follower.update();
 
         waitForStart();
+
         instant(() -> robot.setCatapultPower(0.8));
         schedule(autoRoutine());
 

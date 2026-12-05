@@ -9,6 +9,7 @@ enum Direction {
     @DisplayName("Reversed") REVERSE
 }
 
+/** Pedro tuner: spins each drive motor so you can confirm names and directions. (From the Pedro Pathing quickstart, unchanged.) */
 public class MecanumTuner extends Procedure {
     public MecanumTuner() {
         super("Mecanum Tuner", "A procedure to find the directions of mecanum wheels.");

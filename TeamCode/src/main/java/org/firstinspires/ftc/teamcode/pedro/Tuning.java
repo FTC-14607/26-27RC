@@ -11,6 +11,11 @@ import org.firstinspires.ftc.teamcode.pedro.procedures.MecanumTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.PinpointTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
+/**
+ * Registers the Pedro Pathing auto-tuners that show up on the Driver Hub (Mecanum motors, Pinpoint
+ * odometry, Foresight follower, and test paths). Run them in that order. The procedures live in
+ * pedro/procedures/ (copied from Pedro's quickstart; the unused OTOS/OctoQuad/dead-wheel ones were removed).
+ */
 public class Tuning {
     // Tuners go here
     @Tuner

@@ -144,7 +144,12 @@ public abstract class RobotBase {
     public static float clip(float num, float bound1, float bound2) {
         float high, low;
         if (bound1 < bound2) { low = bound1; high = bound2; }
-        else                 { low = bound2; high = bound2; }
+        // CHANGED (Dec 4 2026, Claude)
+        //   was: else { low = bound2; high = bound2; }
+        //   now: else { low = bound2; high = bound1; }
+        //   why: when bound1 > bound2 both low and high were set to bound2, so the float version
+        //        clipped every number to bound2. The double and int versions above were already right.
+        else                 { low = bound2; high = bound1; }
         return (num < low) ? low : Math.min(num, high);
     }
 

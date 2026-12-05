@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 
+/** Pedro tuner: test paths (line, curve, hold) to check the finished tune. (From the Pedro Pathing quickstart, unchanged.) */
 public class Tests extends Procedure {
     enum Test {
         @DisplayName("Hold Test")

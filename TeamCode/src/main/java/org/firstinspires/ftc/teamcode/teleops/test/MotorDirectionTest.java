@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.teleops;
+package org.firstinspires.ftc.teamcode.teleops.test;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -34,7 +34,7 @@ public class MotorDirectionTest extends LinearOpMode {
     private static final double DEFAULT_POWER = 0.3;
     private static final double STICK_DEADBAND = 0.05;
 
-    // name, hub label, starting direction (verified directions, same as CompBot)
+    // name, hub label, starting direction (verified directions, same as CheckmateBot)
     private static final String[] NAMES = {
             "frontLeft", "frontRight", "backLeft", "backRight",
             "intakeLeft", "intakeRight",

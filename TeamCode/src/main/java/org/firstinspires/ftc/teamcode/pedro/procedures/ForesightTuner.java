@@ -19,6 +19,7 @@ import java.util.function.Function;
 import static com.pedropathing.utils.Utils.linearFit;
 import static com.pedropathing.utils.Utils.quadraticFit;
 
+/** Pedro tuner: measures max velocities and decelerations, then tunes the Foresight follower gains. (From the Pedro Pathing quickstart, unchanged.) */
 public class ForesightTuner extends Procedure {
     Function<HardwareMap, Localizer> localizerFunction;
     Function<HardwareMap, Drivetrain> drivetrainFunction;

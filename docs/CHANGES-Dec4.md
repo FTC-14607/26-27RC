@@ -100,3 +100,9 @@ Every change in the code has a comment saying what it **was**, what it is **now*
   or PARTNER (X in init: shoot into the top cell after the partner's tip 1 at PARTNER_TIP_SECONDS, take the top flower).
 - FIXED: field-centric forward was 90 deg; the red ALLIANCE AREA is the LEFT wall, so it's 0 deg (red) / 180 (blue).
   Same fix in DrivePedro. Main TeleOp mirrors shoot/park spots for blue (alliance from the auto, or gp1 X/B in init).
+
+## Dec 5, second pass (battery)
+- Intake pauses while the catapult fires/returns/homes (`CheckmateBot.updateIntake()`, `Catapult.isHighCurrent()`), in teleop and auto. Shots get full battery voltage; peaks don't stack.
+- Brownout guard in Main TeleOp: under 9.5 V the drive is capped at 60% until 10.5 V for 1 s. No earlier season had one.
+- Removed intake jam detection and "Tune: Intake Jam" (the team says the intake never jams). Left trigger still reverses by hand.
+- `docs/TUNING.md` rewritten for the current tuners.

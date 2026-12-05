@@ -178,6 +178,7 @@ public abstract class AllianceAutoBase extends LinearOpMode {
             }
             Scheduler.execute();
             catapult.update();
+            robot.updateIntake();   // intake pauses while the catapult fires/returns (CheckmateBot)
 
             Constants.savedPose = follower.pose();
             Constants.savedPoseFromAuto = true;

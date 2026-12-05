@@ -11,7 +11,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robots.CheckmateBot;
 import com.pedropathing.drivetrain.DrivePowers;
@@ -36,9 +35,11 @@ import org.firstinspires.ftc.teamcode.mechanisms.Catapult;
  *      The values are constants at the top of this file instead.
  *   4. Catapult release power: was 0.90. Now 1.00. Why: launch height goes with speed squared, so
  *      the last 10% of power is about 19% of the height, and the balls were falling short.
- *   5. Intake: was a 0.3 s outward pulse every time the trigger was pressed. Now it only reverses
- *      when the intake actually jams (current stays high). Why: the pulse spat balls back out
- *      on every press and wasted time.
+ *   5. Intake: was a 0.3 s outward pulse every time the trigger was pressed (spat balls back out).
+ *      Now plain triggers, and it pauses while the catapult fires/returns (see CheckmateBot).
+ *  13. ADDED Dec 5: brownout guard. If the battery sags under BROWNOUT_VOLTS, drive power is capped
+ *      until it recovers. Why: the hubs reset below ~7 V, which kills the OpMode mid-match. No earlier
+ *      season had this (25-26 only had an unused scalePower()).
  *   6. Park macro + match timer: new. Gamepad1 rumbles when it's time to park, B drives to the
  *      loading zone. Why: park is 5 points and half of the Swarm RP every match.
  *   7. Safe start pose: new. Uses the auto's saved pose only if an auto actually saved one.
@@ -67,7 +68,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Catapult;
  *     D-pad up/down    select which hive cell is up: FAR or NEAR (picks the shooting spot)
  *     Back             reset heading: press while the robot faces straight away from the drivers
  *   Gamepad 2 (operator):
- *     Right trigger    intake in (auto-reverses on a jam)     Left trigger   intake out
+ *     Right trigger    intake in                              Left trigger   intake out
  *     A                FIRE (first press after START just loads/holds). Press it early: it fires
  *                      as soon as the arm is ready, or when gp1's Y drive arrives.
  *     Right bumper     manual catapult down (hold)            Left bumper    manual catapult up (hold)
@@ -125,13 +126,16 @@ public class MainTeleOp extends LinearOpMode {
     public static double TELEOP_SECONDS = 120;
     public static double PARK_WARNING_SECONDS = 12;   // set from "Tune: Pedro Path Check" PARK runs + buffer
 
+    // brownout guard (header item 13). Voltage is read every 0.25 s (RobotBase.VOLTAGE_READ_INTERVAL).
+    public static double BROWNOUT_VOLTS = 9.5;          // below this, cap the drive
+    public static double BROWNOUT_RECOVER_VOLTS = 10.5; // back above this (for BROWNOUT_HOLD_SECONDS) = full power again
+    public static double BROWNOUT_HOLD_SECONDS = 1.0;
+    public static double BROWNOUT_DRIVE_SCALE = 0.6;    // drive power while capped
+    private boolean brownoutLimit = false;
+    private final ElapsedTime brownoutTimer = new ElapsedTime();
+
     // intake (same 0.70 power as TestFinal)
     public static double INTAKE_POWER = 0.70;
-    public static double JAM_CURRENT_AMPS = 5.0;      // set from "Tune: Intake Jam"
-    public static double JAM_TIME = 0.15;             // seconds over the limit before it counts as a jam
-    public static double JAM_REVERSE_TIME = 0.30;     // seconds to run backward to clear it
-    public static double CURRENT_READ_INTERVAL = 0.05;
-    public static double JAM_IGNORE_TIME = 0.3;       // ignore the motor's start-up current spike after starting/clearing
     private static final double TRIGGER_DEADBAND = 0.05;
 
     // catapult: all shot numbers live in mechanisms/Catapult (header item 10)
@@ -160,16 +164,6 @@ public class MainTeleOp extends LinearOpMode {
     private double loopMs = 0;
     private boolean parkWarningGiven = false;
 
-    // intake jam detection
-    private final ElapsedTime currentTimer = new ElapsedTime();
-    private final ElapsedTime jamTimer = new ElapsedTime();
-    private final ElapsedTime reverseTimer = new ElapsedTime();
-    private double intakeCurrent = 0;
-    private boolean overCurrent = false;
-    private boolean clearingJam = false;
-    private int jamCount = 0;
-    private boolean wasIntaking = false;
-    private final ElapsedTime ignoreTimer = new ElapsedTime();
 
     // catapult
     private boolean manualCatapult = false;
@@ -243,7 +237,16 @@ public class MainTeleOp extends LinearOpMode {
     }
 
     //region drive (gamepad1)
+    /** Brownout guard (header item 13): cap on a sag, release after the battery has recovered for a moment. */
+    private void updateBrownoutGuard() {
+        double volts = robot.controlHubVoltage;
+        if (volts < BROWNOUT_VOLTS) { brownoutLimit = true; brownoutTimer.reset(); }
+        else if (brownoutLimit && volts > BROWNOUT_RECOVER_VOLTS && brownoutTimer.seconds() > BROWNOUT_HOLD_SECONDS) brownoutLimit = false;
+        else if (volts <= BROWNOUT_RECOVER_VOLTS) brownoutTimer.reset();
+    }
+
     private void controlDrive(Gamepad gamepad) {
+        updateBrownoutGuard();
         boolean sticksActive = Math.abs(gamepad.left_stick_x) > STICK_DEADBAND
                 || Math.abs(gamepad.left_stick_y) > STICK_DEADBAND
                 || Math.abs(gamepad.right_stick_x) > STICK_DEADBAND;
@@ -272,7 +275,8 @@ public class MainTeleOp extends LinearOpMode {
 
         switch (driveMode) {
             case MANUAL:
-                double scale = DRIVE_SCALE * (gamepad.right_bumper ? SLOW_MODE_SCALE : 1.0);
+                double scale = DRIVE_SCALE * (gamepad.right_bumper ? SLOW_MODE_SCALE : 1.0)
+                        * (brownoutLimit ? BROWNOUT_DRIVE_SCALE : 1.0);   // header item 13
                 // CHANGED vs TestFinal: was robot.drive(throttle, strafe, rotate) (robot-centric).
                 // Now Pedro field-centric. The X axes are negated because in Pedro + strafe = left
                 // and + turn = counterclockwise. The offset makes stick-up = away from the drivers.
@@ -347,48 +351,13 @@ public class MainTeleOp extends LinearOpMode {
 
     //region intake (gamepad2)
     private void controlIntake(Gamepad gamepad) {
-        boolean inActive = gamepad.right_trigger > TRIGGER_DEADBAND;
-        boolean outActive = gamepad.left_trigger > TRIGGER_DEADBAND;
-
-        // current reads aren't in the bulk read, so only read every CURRENT_READ_INTERVAL
-        if (inActive && currentTimer.seconds() >= CURRENT_READ_INTERVAL) {
-            currentTimer.reset();
-            intakeCurrent = Math.max(robot.intakeLeft.getCurrent(CurrentUnit.AMPS),
-                    robot.intakeRight.getCurrent(CurrentUnit.AMPS));
-        }
-
-        // CHANGED vs TestFinal: was a 0.3 s outward pulse on every right-trigger press.
-        // Now it only reverses when the current stays over JAM_CURRENT_AMPS for JAM_TIME (header item 5).
-        if (inActive && !wasIntaking) ignoreTimer.reset();
-        wasIntaking = inActive;
-        if (inActive && !clearingJam && ignoreTimer.seconds() > JAM_IGNORE_TIME) {
-            if (intakeCurrent > JAM_CURRENT_AMPS) {
-                if (!overCurrent) { overCurrent = true; jamTimer.reset(); }
-                if (jamTimer.seconds() >= JAM_TIME) {
-                    clearingJam = true;
-                    reverseTimer.reset();
-                    jamCount++;
-                }
-            } else {
-                overCurrent = false;
-            }
-        }
-        if (clearingJam && reverseTimer.seconds() >= JAM_REVERSE_TIME) {
-            clearingJam = false;
-            overCurrent = false;
-            intakeCurrent = 0;
-            ignoreTimer.reset();   // the restart after clearing also spikes
-        }
-        if (!inActive) {
-            clearingJam = false;
-            overCurrent = false;
-        }
-
+        // CHANGED Dec 5 2026: the jam auto-reverse was removed (the team says the intake never jams;
+        // it also read motor current every 50 ms for nothing). Was: TestFinal's 0.3 s reverse pulse,
+        // then current-based jam detection. Now: plain triggers. The left trigger still reverses by hand.
         double power = 0;
-        if (outActive) power = -gamepad.left_trigger * INTAKE_POWER;
-        else if (clearingJam) power = -INTAKE_POWER;
-        else if (inActive) power = gamepad.right_trigger * INTAKE_POWER;
-        robot.setIntakePower(power);
+        if (gamepad.left_trigger > TRIGGER_DEADBAND) power = -gamepad.left_trigger * INTAKE_POWER;
+        else if (gamepad.right_trigger > TRIGGER_DEADBAND) power = gamepad.right_trigger * INTAKE_POWER;
+        robot.setIntakePower(power);   // CheckmateBot pauses it while the catapult fires/returns
     }
     //endregion
 
@@ -465,9 +434,8 @@ public class MainTeleOp extends LinearOpMode {
 
         telemetry.addData("Catapult", "%s  %s%s", Catapult.modeName(), manualCatapult ? "MANUAL" : catapult.status(),
                 fireOnArrival ? "  (fires on arrival)" : catapult.isFireQueued() ? "  (shot queued)" : "");
-        telemetry.addData("Intake", "%s  %.1f A  jams cleared: %d",
-                clearingJam ? "CLEARING JAM" : "", intakeCurrent, jamCount);
-        telemetry.addData("Voltage", "%.2f V", robot.controlHubVoltage);
+        telemetry.addData("Intake", robot.isIntakePaused() ? "PAUSED (catapult busy)" : "ok");
+        telemetry.addData("Voltage", "%.2f V%s", robot.controlHubVoltage, brownoutLimit ? "  LOW: drive capped" : "");
         telemetry.addData("Loop", "%.1f ms", loopMs);
         telemetry.update();
     }

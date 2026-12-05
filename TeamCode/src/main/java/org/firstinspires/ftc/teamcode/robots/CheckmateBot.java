@@ -51,10 +51,33 @@ public class CheckmateBot extends DriveBot {
         catapult = new Catapult(this);
     }
 
-    /** @param power + pulls balls in, - spits them out */
+    // ---------- intake, with the catapult pause ----------
+    /**
+     * ADDED Dec 5 2026: the intake pauses while the catapult pulls big current (firing, returning,
+     * homing). Why: two catapult motors near stall plus two intake motors plus the drive, all at once,
+     * sag the battery the most. Pausing ~0.3 s means the shot gets the full battery voltage (more
+     * consistent shots) and the hubs are far from a brownout. Set false to turn it off.
+     */
+    public static boolean PAUSE_INTAKE_WHILE_CATAPULT_BUSY = true;
+    private double intakeRequest = 0;
+    private boolean intakePaused = false;
+
+    /** @param power + pulls balls in, - spits them out. Held until changed; call updateIntake() each loop. */
     public void setIntakePower(double power) {
+        intakeRequest = power;
+        updateIntake();
+    }
+
+    /** Applies the requested intake power, or 0 while the catapult is busy. Call once per loop. */
+    public void updateIntake() {
+        intakePaused = PAUSE_INTAKE_WHILE_CATAPULT_BUSY && intakeRequest != 0
+                && catapult != null && catapult.isHighCurrent();
+        double power = intakePaused ? 0 : intakeRequest;
         for (DcMotorEx motor : intake) motor.setPower(power);
     }
+
+    /** True while the intake is being held off for the catapult (for telemetry). */
+    public boolean isIntakePaused() { return intakePaused; }
 
     /** @param power + moves the catapult down to load, - moves it back up */
     public void setCatapultPower(double power) {

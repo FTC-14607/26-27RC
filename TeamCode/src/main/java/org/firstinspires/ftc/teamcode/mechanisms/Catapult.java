@@ -144,6 +144,17 @@ public class Catapult {
     public boolean isFireQueued() { return firePending; }
     /** Goes up by one each time a shot is released. */
     public int getReleaseCount() { return releaseCount; }
+    /**
+     * True while the catapult motors pull big current (homing, seating, firing, braking, returning).
+     * CheckmateBot pauses the intake during these so the two peaks never stack on the battery.
+     */
+    public boolean isHighCurrent() {
+        switch (state) {
+            case HOMING: case LOADING: case SEATING: case FIRING: case BRAKING: case RETURNING: return true;
+            default: return false;
+        }
+    }
+
     /** "LEGACY" (untuned, timed shot) or "ENCODER" (tuned release). */
     public static String modeName() { return LEGACY_TIMED ? "LEGACY (untuned)" : "ENCODER (tuned)"; }
 

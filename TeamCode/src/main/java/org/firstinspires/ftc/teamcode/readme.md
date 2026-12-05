@@ -19,7 +19,7 @@ autos/         one file per starting spot (all real logic is in AllianceAutoBase
 
 teleops/
   MainTeleOp     the competition TeleOp (opens automatically after any auto)
-  tuning/        "Tune: ..." OpModes: CatapultAutoTuner, IntakeJamTuner, PedroPathCheck
+  tuning/        "Tune: ..." OpModes: CatapultAutoTuner, PedroPathCheck
   test/          Motor Direction Test, Robot Test (pit checks)
 
 pedro/         Pedro Pathing setup

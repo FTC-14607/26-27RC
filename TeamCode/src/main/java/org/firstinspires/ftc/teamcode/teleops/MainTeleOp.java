@@ -136,9 +136,14 @@ public class MainTeleOp extends LinearOpMode {
     private final SlewRateLimiter turnRamp = new SlewRateLimiter(TURN_ACCEL, TURN_DECEL);
 
     // poses taken from RedUpAuto (shooting spots and final park pose)
-    public static Pose DEFAULT_START_POSE = poses.of(56, 9.0623, 90);       // RedUpAuto start
-    public static Pose SHOOT_POSE_NEAR = poses.of(56.8498, 28.9887, 90);    // RedUpAuto path1 end
-    public static Pose SHOOT_POSE_FAR = poses.of(57.2592, 112.4669, 270);   // RedUpAuto point4
+    public static Pose DEFAULT_START_POSE = poses.of(57, 9.0623, 90);       // CHANGED Dec 6: was 56; same spot as the CLOSE autos (side on seam W)
+    // CHANGED Dec 6: were (56.8498, 28.9887, 90) and (57.2592, 112.4669, 270), RedUpAuto's spots. Now the same
+    // centered spots the NO FLOWER autos use (cell center x + SHOT_FORWARD_IN toward the hive). Why: from the old
+    // near spot the balls landed LEFT of the cell and hit the rim. One place to tune: NoFlowerAutoBase.
+    public static Pose SHOOT_POSE_NEAR = poses.of(org.firstinspires.ftc.teamcode.autos.NoFlowerAutoBase.CELL_CENTER_X,
+            28.9887 + org.firstinspires.ftc.teamcode.autos.NoFlowerAutoBase.SHOT_FORWARD_IN, 90);
+    public static Pose SHOOT_POSE_FAR = poses.of(org.firstinspires.ftc.teamcode.autos.NoFlowerAutoBase.CELL_CENTER_X,
+            112.4669 - org.firstinspires.ftc.teamcode.autos.NoFlowerAutoBase.SHOT_FORWARD_IN, 270);
     public static Pose PARK_POSE = poses.of(10.5668, 115.9821, 180);        // RedUpAuto point11 (final park)
 
     // match timing: teleop is 2:00. Rumble when it's time to drive to park.
@@ -229,6 +234,9 @@ public class MainTeleOp extends LinearOpMode {
         }
 
         waitForStart();
+        // ADDED Dec 6: home the catapult as soon as teleop starts. Was: the FIRST gp2 A press only homed the arm,
+        // so the first shot of teleop needed two presses. Now every A press is a shot.
+        if (catapult.state() == Catapult.State.IDLE || catapult.state() == Catapult.State.ERROR) catapult.home();
         matchTimer.reset();
         loopTimer.reset();
 

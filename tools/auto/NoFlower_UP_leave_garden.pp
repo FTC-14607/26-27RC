@@ -1,7 +1,7 @@
 {
  "version": "2.0.0",
  "startPoint": {
-  "x": 56.0,
+  "x": 57.0,
   "y": 9.0623,
   "headingDeg": 90,
   "locked": false
@@ -14,8 +14,8 @@
    "kind": "atomic",
    "locked": false,
    "endPoint": {
-    "x": 56.85,
-    "y": 28.99
+    "x": 58.5,
+    "y": 29.99
    },
    "controlPoints": [
     {
@@ -83,8 +83,8 @@
  "robot": {
   "rLength": 18,
   "rWidth": 18,
-  "forwardVelocity": 60.8,
-  "strafeVelocity": 51.8,
+  "forwardVelocity": 57.7,
+  "strafeVelocity": 42.9,
   "aVelocity": 3.141592653589793,
   "maxAcceleration": 60,
   "maxDeceleration": 60,

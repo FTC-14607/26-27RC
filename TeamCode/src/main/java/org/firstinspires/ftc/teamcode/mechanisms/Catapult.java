@@ -70,7 +70,10 @@ public class Catapult {
     // (measured at 12.1 V); with no margin the bands could win as the battery drops. Arm creeps up? raise this.
     public static double HOLD_MARGIN = 0.10;
     public static double HOME_POWER = 0.3, HOME_TIMEOUT = 2.5;
-    public static double RETURN_POWER = 0.6, RETURN_SLOW_POWER = 0.25, RETURN_SLOW_ZONE = 15;
+    // CHANGED Dec 6: RETURN_POWER 0.6 -> 0.8 (the fast part of the return, above RETURN_SLOW_ZONE degrees). Why: faster
+    // reload between shots in teleop and auto. The last 15 deg still come down at the slow power so the arm doesn't
+    // slam. If the arm bounces at the bottom, put this back to 0.6.
+    public static double RETURN_POWER = 0.8, RETURN_SLOW_POWER = 0.25, RETURN_SLOW_ZONE = 15;
     public static double JAM_TIME = 0.08, JAM_MIN_DEG = 3;
     public static double STALL_AMPS = 8.0, STALL_TIME = 1.5;
     public static double MISMATCH_DEG = 5;
@@ -387,7 +390,9 @@ public class Catapult {
                 else if (k.equals("SWEET_VOLTS")) SWEET_VOLTS = Double.parseDouble(v);
                 else if (k.equals("SPEED_A")) SPEED_A = Double.parseDouble(v);
                 else if (k.equals("SPEED_B")) SPEED_B = Double.parseDouble(v);
-                else if (k.equals("BALLS_PER_SHOT")) BALLS_PER_SHOT = Integer.parseInt(v);
+                // CHANGED Dec 6: BALLS_PER_SHOT is no longer read from the tune file. Was: the file's 3 overrode the code.
+                // Now: the code value (4) always wins. Why: the tuner only compares 2 vs 3, so it always saves 3, but the
+                // team confirmed the cup launches all 4 together.
             }
         } catch (Exception ignored) { }
     }
@@ -422,9 +427,10 @@ public class Catapult {
     // the floor. Aim for the middle (~17 in). Speed changes only 0.08 m/s per volt, so battery level barely matters.
     public static double SWEET_MIN = 11, SWEET_MAX = 23, SWEET_VOLTS = 12.67;
     public static double SPEED_A = Double.NaN, SPEED_B = Double.NaN;   // release speed (m/s) = A * volts + B
-    // TUNED Dec 5: 3 (3 balls 4.36 m/s, 2 balls 4.52 m/s; only 2-3 shots each). 4 was NOT tested: if all
-    // 4 preloads launch in one shot, set 4 (the NO FLOWER autos then skip the leftover-ball trip).
-    public static int BALLS_PER_SHOT = 3;
+    // CHANGED Dec 6: was 3 (from the Dec 5 tune, which only tested 2 vs 3). Now 4. Why: the team confirmed the
+    // catapult launches all 4 balls at once. With 4, no preload is left after the first shot, so the NO FLOWER
+    // autos skip the leftover-ball trip to the top cell (the blue S1_TO_S2 path) and go straight to the GARDEN.
+    public static int BALLS_PER_SHOT = 4;
 
     /**
      * Sweet-spot distance band corrected for battery voltage. Range scales with speed squared,

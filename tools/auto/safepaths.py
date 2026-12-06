@@ -31,7 +31,10 @@ LEG = box(46, 50, 48.6, 91.4)
 # whole space between our frame leg and the center line (the wall check keeps 1.5 in off x = 72)
 UNDER_HIVE = box(48.6, 50, 72, 91.4)
 
-FLOWERS = [box(0, 43.65, 5, 50.35), box(43.4, 139, 50.1, 144)]
+# CHANGED Dec 6: from the manual instead of an estimate. Figure 9-12: the FLOWER reaches ~4.3 in out from the wall
+# (2.40 + 1.89 in) and is ~5.9 in wide along it. Figure 9-2: the left flower is centered on the 48 in seam (y 48) and the
+# top flower on seam W (x 48). Was box(0, 43.65, 5, 50.35) and box(43.4, 139, 50.1, 144).
+FLOWERS = [box(0, 45.05, 4.3, 50.95), box(45.05, 139.7, 50.95, 144)]
 FIELD = box(0, 0, 72, 144)
 LEG_MARGIN, FLOWER_MARGIN, WALL_MARGIN = 4.0, 2.0, 1.5
 rad = math.radians

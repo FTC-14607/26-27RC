@@ -1,7 +1,7 @@
 {
  "version": "2.0.0",
  "startPoint": {
-  "x": 62.5,
+  "x": 33.0,
   "y": 135.0,
   "headingDeg": 270,
   "locked": false
@@ -14,17 +14,17 @@
    "kind": "atomic",
    "locked": false,
    "endPoint": {
-    "x": 57.26,
-    "y": 112.47
+    "x": 58.5,
+    "y": 111.47
    },
    "controlPoints": [
     {
-     "x": 60.25,
-     "y": 129.76
+     "x": 28.71,
+     "y": 124.6
     },
     {
-     "x": 62.97,
-     "y": 135.3
+     "x": 54.23,
+     "y": 114.05
     }
    ],
    "heading": {
@@ -39,25 +39,25 @@
   },
   {
    "id": "nf-1",
-   "name": "2 S2_TO_GARDEN",
+   "name": "2 S2_TO_GARDEN_IN",
    "color": "#dc2626",
    "kind": "atomic",
    "locked": false,
    "endPoint": {
-    "x": 11.28,
+    "x": 14.5,
     "y": 11.01
    },
    "controlPoints": [
     {
-     "x": -9.45,
-     "y": 105.2
+     "x": -5.69,
+     "y": 112.31
     },
     {
-     "x": 48.5,
-     "y": 23.46
+     "x": 49.48,
+     "y": 27.06
     },
     {
-     "x": 11.28,
+     "x": 14.5,
      "y": 17.02
     }
    ],
@@ -73,22 +73,22 @@
   },
   {
    "id": "nf-2",
-   "name": "3 GARDEN_TO_S2",
+   "name": "3 GARDEN_IN_TO_S2",
    "color": "#dc2626",
    "kind": "atomic",
    "locked": false,
    "endPoint": {
-    "x": 57.26,
-    "y": 112.47
+    "x": 58.5,
+    "y": 111.47
    },
    "controlPoints": [
     {
-     "x": 45.55,
-     "y": 43.62
+     "x": 41.83,
+     "y": 43.5
     },
     {
-     "x": 1.64,
-     "y": 108.37
+     "x": 1.97,
+     "y": 110.83
     }
    ],
    "heading": {
@@ -155,8 +155,8 @@
  "robot": {
   "rLength": 18,
   "rWidth": 18,
-  "forwardVelocity": 60.8,
-  "strafeVelocity": 51.8,
+  "forwardVelocity": 57.7,
+  "strafeVelocity": 42.9,
   "aVelocity": 3.141592653589793,
   "maxAcceleration": 60,
   "maxDeceleration": 60,

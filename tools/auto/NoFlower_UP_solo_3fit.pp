@@ -1,7 +1,7 @@
 {
  "version": "2.0.0",
  "startPoint": {
-  "x": 56.0,
+  "x": 57.0,
   "y": 9.0623,
   "headingDeg": 90,
   "locked": false
@@ -14,8 +14,8 @@
    "kind": "atomic",
    "locked": false,
    "endPoint": {
-    "x": 56.85,
-    "y": 28.99
+    "x": 58.5,
+    "y": 29.99
    },
    "controlPoints": [
     {
@@ -44,21 +44,21 @@
    "kind": "atomic",
    "locked": false,
    "endPoint": {
-    "x": 57.26,
-    "y": 112.47
+    "x": 58.5,
+    "y": 111.47
    },
    "controlPoints": [
     {
-     "x": 13.08,
-     "y": 30.48
+     "x": 12.72,
+     "y": 26.53
     },
     {
-     "x": 15.71,
-     "y": 100.17
+     "x": 14.95,
+     "y": 103.46
     },
     {
-     "x": 36.42,
-     "y": 110.77
+     "x": 37.83,
+     "y": 111.92
     }
    ],
    "heading": {
@@ -83,12 +83,12 @@
    },
    "controlPoints": [
     {
-     "x": -9.45,
-     "y": 105.2
+     "x": -9.37,
+     "y": 110.0
     },
     {
-     "x": 48.5,
-     "y": 23.46
+     "x": 50.8,
+     "y": 21.15
     },
     {
      "x": 11.28,
@@ -112,17 +112,17 @@
    "kind": "atomic",
    "locked": false,
    "endPoint": {
-    "x": 57.26,
-    "y": 112.47
+    "x": 58.5,
+    "y": 111.47
    },
    "controlPoints": [
     {
-     "x": 45.55,
-     "y": 43.62
+     "x": 44.12,
+     "y": 43.48
     },
     {
-     "x": 1.64,
-     "y": 108.37
+     "x": -0.05,
+     "y": 109.32
     }
    ],
    "heading": {
@@ -193,8 +193,8 @@
  "robot": {
   "rLength": 18,
   "rWidth": 18,
-  "forwardVelocity": 60.8,
-  "strafeVelocity": 51.8,
+  "forwardVelocity": 57.7,
+  "strafeVelocity": 42.9,
   "aVelocity": 3.141592653589793,
   "maxAcceleration": 60,
   "maxDeceleration": 60,

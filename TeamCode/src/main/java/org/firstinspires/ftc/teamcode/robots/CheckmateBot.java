@@ -61,6 +61,12 @@ public class CheckmateBot extends DriveBot {
     public static boolean PAUSE_INTAKE_WHILE_CATAPULT_BUSY = true;
     private double intakeRequest = 0;
     private boolean intakePaused = false;
+    // ADDED Dec 6: never pause the intake longer than this in one go. Was: the pause lasted as long as the catapult
+    // reported high current, so a catapult stuck mid-return kept the intake off forever and the robot just pushed the
+    // GARDEN balls (one possible cause of the auto "stalling" at the GARDEN). A normal fire + return is ~0.3-0.5 s.
+    public static double INTAKE_PAUSE_MAX_S = 0.8;
+    private final com.qualcomm.robotcore.util.ElapsedTime pauseTimer = new com.qualcomm.robotcore.util.ElapsedTime();
+    private boolean pauseWanted = false;
 
     /** @param power + pulls balls in, - spits them out. Held until changed; call updateIntake() each loop. */
     public void setIntakePower(double power) {
@@ -70,8 +76,11 @@ public class CheckmateBot extends DriveBot {
 
     /** Applies the requested intake power, or 0 while the catapult is busy. Call once per loop. */
     public void updateIntake() {
-        intakePaused = PAUSE_INTAKE_WHILE_CATAPULT_BUSY && intakeRequest != 0
+        boolean want = PAUSE_INTAKE_WHILE_CATAPULT_BUSY && intakeRequest != 0
                 && catapult != null && catapult.isHighCurrent();
+        if (want && !pauseWanted) pauseTimer.reset();   // a new pause starts now
+        pauseWanted = want;
+        intakePaused = want && pauseTimer.seconds() < INTAKE_PAUSE_MAX_S;   // CHANGED Dec 6: capped (see above)
         double power = intakePaused ? 0 : intakeRequest;
         for (DcMotorEx motor : intake) motor.setPower(power);
     }

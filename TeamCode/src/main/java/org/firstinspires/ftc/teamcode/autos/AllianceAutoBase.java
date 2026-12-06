@@ -53,7 +53,7 @@ import java.util.List;
  *          (waits until PARTNER_TIP_SECONDS), then take only the TOP FLOWER. Pair with a partner
  *          running UP with "leave TOP FLOWER" on.
  *
- * INIT controls (gamepad 1):  dpad up/down routine,  dpad left/right start delay,
+ * INIT controls (gamepad 1):  dpad left/right start delay  (no routine picker: always the full route),
  *   X  (DOWN only) SOLO <-> PARTNER,   Y  (UP: leave TOP FLOWER for partner) / (DOWN partner: also LEFT FLOWER)
  */
 public abstract class AllianceAutoBase extends LinearOpMode {
@@ -103,13 +103,14 @@ public abstract class AllianceAutoBase extends LinearOpMode {
     static final Pose[] TOP_TO_PARK = {redPose(34.01, 112.61, 0), redPose(48.82, 123.18, 0)};
     //endregion
 
-    private enum Routine { SAFE, TWO, FULL }
+    // Routine picker removed. Was: dpad up/down switched routines in init. Now: always the full route.
+    // Why: the drive team should only have to place the robot and press play; a bumped dpad could
+    // silently drop the auto to preload + park.
 
     private Follower follower;
     private CheckmateBot robot;
     private Catapult catapult;
     private final ElapsedTime autoTimer = new ElapsedTime();
-    private Routine routine = Routine.FULL;
     private double startDelay = 0;
     private boolean parking = false;
     private boolean partnerMode = false;     // DOWN only
@@ -137,20 +138,16 @@ public abstract class AllianceAutoBase extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        boolean pUp = false, pDown = false, pLeft = false, pRight = false, pX = false, pY = false;
+        boolean pLeft = false, pRight = false, pX = false, pY = false;
         while (opModeInInit()) {
-            Routine[] rs = Routine.values();
-            if (gamepad1.dpad_up && !pUp) routine = rs[(routine.ordinal() + 1) % rs.length];
-            if (gamepad1.dpad_down && !pDown) routine = rs[(routine.ordinal() + rs.length - 1) % rs.length];
             if (gamepad1.dpad_right && !pRight) startDelay = Math.min(10, startDelay + 1);
             if (gamepad1.dpad_left && !pLeft) startDelay = Math.max(0, startDelay - 1);
             if (gamepad1.x && !pX && side() == Side.DOWN) partnerMode = !partnerMode;
             if (gamepad1.y && !pY) toggleY = !toggleY;
-            pUp = gamepad1.dpad_up; pDown = gamepad1.dpad_down; pLeft = gamepad1.dpad_left;
+            pLeft = gamepad1.dpad_left;
             pRight = gamepad1.dpad_right; pX = gamepad1.x; pY = gamepad1.y;
 
             telemetry.addData("Auto", "%s %s", isRed() ? "RED" : "BLUE", side());
-            telemetry.addData("Routine (dpad up/down)", routine);
             telemetry.addData("Start delay (dpad L/R)", "%.0f s", startDelay);
             if (side() == Side.DOWN) {
                 telemetry.addData("X: mode", partnerMode
@@ -162,9 +159,22 @@ public abstract class AllianceAutoBase extends LinearOpMode {
             telemetry.addData("Catapult mode", Catapult.modeName());
             telemetry.addData("Place robot at", "x %.1f  y %.1f  facing %.0f deg  (4 POLLEN loaded)",
                     start.x(), start.y(), Math.toDegrees(start.heading()));
+            // ADDED Dec 6: what the Pinpoint reads right now. It should match "Place robot at". If the heading here
+            // isn't the start heading, the auto will turn and drive the wrong way.
+            telemetry.addData("Pinpoint reads", "x %.1f  y %.1f  heading %.0f deg",
+                    follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));
             telemetry.update();
         }
         if (isStopRequested()) return;
+
+        // FIXED Dec 6: set the start pose again right after START, then read it back.
+        // Was: the start pose was only set during INIT. On the field the robot turned 90 deg LEFT and strafed
+        // into the hive: the INIT pose didn't stick, so Pedro thought the heading was 0 instead of 90 and
+        // "corrected" by turning. Its whole map of the field was rotated 90 deg, so "drive up to S1" became a sideways
+        // drive into the hive. bachqn hit the same bug in Pedro Path Check (commit fdc6a79); Pedro's own Tests
+        // also do this. Why: setting it after START is the only point where nothing can overwrite it.
+        follower.setPose(forAlliance(side() == Side.UP ? START_UP : START_DOWN));
+        follower.update();
 
         Constants.savedIsRed = isRed();
         autoTimer.reset();
@@ -185,7 +195,7 @@ public abstract class AllianceAutoBase extends LinearOpMode {
             Constants.savedPose = follower.pose();
             Constants.savedPoseFromAuto = true;
 
-            telemetry.addData("Auto", "%s %s  %s", isRed() ? "RED" : "BLUE", side(), routine);
+            telemetry.addData("Auto", "%s %s", isRed() ? "RED" : "BLUE", side());
             telemetry.addData("Time", "%.1f s%s", autoTimer.seconds(), parking ? "  (parking)" : "");
             telemetry.addData("Catapult", "%s  shots released: %d", catapult.status(), catapult.getReleaseCount());
             telemetry.addData("Pose", "x %.1f  y %.1f  h %.0f", follower.pose().x(), follower.pose().y(),
@@ -205,18 +215,16 @@ public abstract class AllianceAutoBase extends LinearOpMode {
             steps.add(parallel(follow(follower, curve(START_DOWN, DOWN_TO_TOP, SHOOT_TOP, false)), catapult.homeCommand()));
             steps.add(waitUntil(() -> autoTimer.seconds() >= PARTNER_TIP_SECONDS));
             steps.add(shoot());
-            if (routine != Routine.SAFE) steps.add(ifTime(topFlowerCycle()));
-            if (routine == Routine.FULL && toggleY) steps.add(ifTime(leftFlowerCycle()));
+            steps.add(ifTime(topFlowerCycle()));
+            if (toggleY) steps.add(ifTime(leftFlowerCycle()));
         } else {
             Pose[] firstLeg = side() == Side.UP ? UP_TO_BOTTOM : DOWN_TO_BOTTOM;
             Pose from = side() == Side.UP ? START_UP : START_DOWN;
             steps.add(parallel(follow(follower, curve(from, firstLeg, SHOOT_BOTTOM, true)), catapult.homeCommand()));
             steps.add(shoot());                                           // tip 1 (cell already has 3 NECTAR)
-            if (routine != Routine.SAFE) steps.add(ifTime(gardenCycle()));
-            if (routine == Routine.FULL) {
-                steps.add(ifTime(leftFlowerCycle()));
-                if (!(side() == Side.UP && toggleY)) steps.add(ifTime(topFlowerCycle()));
-            }
+            steps.add(ifTime(gardenCycle()));
+            steps.add(ifTime(leftFlowerCycle()));
+            if (!(side() == Side.UP && toggleY)) steps.add(ifTime(topFlowerCycle()));
         }
         steps.add(park());
         return sequential(steps.toArray(new Command[0]));

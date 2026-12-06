@@ -44,7 +44,7 @@ public class PedroPathCheck extends LinearOpMode {
     //region setup constants
     private static final PoseFactory p = PoseFactory.degrees();
     public static Pose START_POSE = p.of(56, 8, 90);
-    public static Pose PARK_POSE = p.of(7.17, 114.71, 180);   // park pose from SampleAutoPathing; set to your loading zone
+    public static Pose PARK_POSE = p.of(10.5668, 115.9821, 180);   // same park spot as MainTeleOp / the autos (red loading zone)
     public static double FORWARD_DISTANCE = 48;
     public static double STRAFE_DISTANCE = 36;
     public static double SQUARE_SIDE = 24;
@@ -52,7 +52,7 @@ public class PedroPathCheck extends LinearOpMode {
     public static double TURN_DONE_DEG = 2.0;
     public static double TURN_TIMEOUT = 3.0;
     public static double VOLTAGE_READ_INTERVAL = 0.25;        // voltage reads aren't bulk-cached, so not every loop
-    public static double DRIVER_FORWARD_DEG = 90;             // heading that points away from the drivers
+    public static double DRIVER_FORWARD_DEG = 0;              // red drivers stand on the left wall, so away = +x = 0 deg (same fix as MainTeleOp)
     private static final double STICK_DEADBAND = 0.08;
     //endregion
 
@@ -103,6 +103,10 @@ public class PedroPathCheck extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
+        // Set the start pose again after START (Pedro's own Tests do the same), in case the one at INIT didn't stick.
+        // If the heading were left at 0 instead of 90, field-centric stick-up would drive the robot forward.
+        follower.setPose(START_POSE);
+        follower.update();
         matchTimer.reset();
         loopTimer.reset();
 

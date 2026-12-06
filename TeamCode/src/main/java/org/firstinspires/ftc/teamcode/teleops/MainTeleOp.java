@@ -67,6 +67,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Catapult;
  *     B (hold 0.4 s)   auto-drive to park in the loading zone (sticks cancel)
  *     D-pad up/down    select which hive cell is up: FAR or NEAR (picks the shooting spot)
  *     Back             reset heading: press while the robot faces straight away from the drivers
+ *     X                heading hold on/off (on by default; see HEADING_* below)
  *   Gamepad 2 (operator):
  *     Right trigger    intake in                              Left trigger   intake out
  *     A                FIRE (first press after START just loads/holds). Press it early: it fires
@@ -112,6 +113,24 @@ public class MainTeleOp extends LinearOpMode {
     public static double STRAFE_RATE = 2.3;
     public static double TURN_ACCEL = 6.0;
     public static double TURN_DECEL = 5.0;
+
+    // ADDED Dec 5 2026 (Claude): heading hold. The robot twists when it starts to strafe (front wheels drag more than
+    // the back ones at low power). When the driver isn't turning, this holds the heading the robot had when the turn
+    // stick was let go, using the Pinpoint heading.
+    //   HEADING_KP          turn power per radian of error (0.35 rad = 20 deg -> 0.35 at KP 1.0). Twist not fixed? raise.
+    //                       Robot wobbles/shakes side to side when it holds? lower.
+    //   HEADING_MAX_POWER   cap on the correction, so it can never spin the robot hard
+    //   HEADING_DEADBAND    no correction under this error, so it doesn't buzz while sitting still
+    //   HEADING_SETTLE_S    after letting go of the turn stick, wait this long (the robot is still coasting around)
+    //                       before locking the heading, so it doesn't snap back to where the stick was released
+    public static boolean HEADING_HOLD = true;
+    public static double HEADING_KP = 1.2;
+    public static double HEADING_MAX_POWER = 0.4;
+    public static double HEADING_DEADBAND_DEG = 1.0;
+    public static double HEADING_SETTLE_S = 0.25;
+    private Double holdHeading = null;          // null = not locked yet
+    private final ElapsedTime turnReleaseTimer = new ElapsedTime();
+    private boolean prevX1;
     private final DirectionalRateLimiter forwardRamp = new DirectionalRateLimiter(TOWARD_FRONT_RATE, TOWARD_BACK_RATE);
     private final DirectionalRateLimiter strafeRamp = new DirectionalRateLimiter(STRAFE_RATE, STRAFE_RATE);
     private final SlewRateLimiter turnRamp = new SlewRateLimiter(TURN_ACCEL, TURN_DECEL);
@@ -258,6 +277,7 @@ public class MainTeleOp extends LinearOpMode {
         if (gamepad.back && !prevBack1) {
             Pose pose = follower.pose();
             follower.setPose(new Pose(pose.x(), pose.y(), Math.toRadians(driverForwardDeg())));
+            holdHeading = null;   // heading hold: don't steer back to the old heading
         }
 
         // auto-drive to the shooting spot while Y is held
@@ -292,7 +312,7 @@ public class MainTeleOp extends LinearOpMode {
                 follower.manual(
                         forwardRamp.calculate(wanted.forward()),
                         strafeRamp.calculate(wanted.strafe()),
-                        turnRamp.calculate(wanted.turn()));
+                        turnRamp.calculate(wanted.turn()) + headingHoldTurn(gamepad));
                 break;
             case TO_SHOOT:
                 resetRamps(); // ADDED Dec 4: Pedro is driving; when the driver takes over, ramps start from 0
@@ -429,6 +449,8 @@ public class MainTeleOp extends LinearOpMode {
         telemetry.addData("Time left", "%.0f s%s", left, left <= PARK_WARNING_SECONDS ? "  >>> PARK (gp1 B) <<<" : "");
         telemetry.addData("Cell selected (gp1 dpad)", farCellSelected ? "FAR" : "NEAR");
         telemetry.addData("Drive", driveMode);
+        telemetry.addData("Heading hold (gp1 X)", !HEADING_HOLD ? "OFF"
+                : holdHeading == null ? "on (not locked)" : String.format("locked at %.0f deg", Math.toDegrees(holdHeading)));
         telemetry.addData("Pose", "x %.1f  y %.1f  h %.0f%s", pose.x(), pose.y(), Math.toDegrees(pose.heading()),
                 usedAutoPose ? "" : "  (no auto pose)");
 
@@ -441,7 +463,31 @@ public class MainTeleOp extends LinearOpMode {
     }
 
     // ADDED Dec 4 2026: zero the drive ramps so manual control never resumes with a stale speed
+    /** Heading hold: extra turn power that keeps the heading locked while the driver isn't turning. */
+    private double headingHoldTurn(Gamepad gamepad) {
+        if (gamepad.x && !prevX1) { HEADING_HOLD = !HEADING_HOLD; holdHeading = null; }
+        prevX1 = gamepad.x;
+
+        double heading = follower.pose().heading();
+        boolean turning = Math.abs(gamepad.right_stick_x) > STICK_DEADBAND;
+        if (!HEADING_HOLD || turning) {
+            holdHeading = null;
+            turnReleaseTimer.reset();
+            return 0;
+        }
+        if (holdHeading == null) {
+            if (turnReleaseTimer.seconds() < HEADING_SETTLE_S) return 0;   // still coasting from the turn
+            holdHeading = heading;
+        }
+        // error wrapped to -180..180 deg; + = need to turn counterclockwise = + turn in Pedro
+        double error = Math.atan2(Math.sin(holdHeading - heading), Math.cos(holdHeading - heading));
+        if (Math.abs(error) < Math.toRadians(HEADING_DEADBAND_DEG)) return 0;
+        return Math.max(-HEADING_MAX_POWER, Math.min(HEADING_MAX_POWER, HEADING_KP * error));
+    }
+
     private void resetRamps() {
+        holdHeading = null;           // heading hold: lock the new heading once the driver has control again
+        turnReleaseTimer.reset();
         forwardRamp.reset(0);
         strafeRamp.reset(0);
         turnRamp.reset(0);

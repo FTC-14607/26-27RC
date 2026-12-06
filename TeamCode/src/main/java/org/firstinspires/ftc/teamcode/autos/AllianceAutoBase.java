@@ -268,7 +268,17 @@ public abstract class AllianceAutoBase extends LinearOpMode {
     }
 
     /** Park in our LOADING ZONE from wherever the robot is (all math in RED coordinates). */
+    /**
+     * FIXED Dec 6: park, then STOP the drive. Was: Pedro kept holding the PARK pose for the rest of AUTO. PARK is
+     * only ~1.6 in from the left wall (18 in robot, center x 10.57), so with an inch or two of odometry drift the
+     * "target" was inside the wall and the robot kept driving into it until the buzzer (Red Up SAFE: ~25 s).
+     */
     private Command park() {
+        return sequential(parkPath(), waitMs(PARK_SETTLE_MS), instant(() -> follower.stop()));
+    }
+    public static double PARK_SETTLE_MS = 300;   // let it settle on the spot before the motors go off
+
+    private Command parkPath() {
         return lazy(() -> {
             parking = true;
             Pose here = toRed(follower.pose());

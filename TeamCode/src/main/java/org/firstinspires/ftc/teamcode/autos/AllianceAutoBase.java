@@ -93,7 +93,9 @@ public abstract class AllianceAutoBase extends LinearOpMode {
     static final Pose[] DOWN_TO_TOP = {redPose(60.98, 134.93, 0), redPose(60.71, 133.31, 0)};
     static final Pose[] DOWN_TO_BOTTOM = {redPose(16.6, 103.78, 0), redPose(6.81, 29.25, 0)};
     static final Pose[] BOTTOM_TO_GARDEN = {redPose(57.17, 29.05, 0), redPose(11.28, 17.01, 0)};
-    static final Pose[] GARDEN_TO_TOP = {redPose(48.38, 31.76, 0), redPose(3.91, 98.45, 0)};
+    // FIXED Dec 6: was (48.38, 31.76), (3.91, 98.45), which passed 0.1 in from the hive frame leg with the exact
+    // 18x18 footprint (found by tools/auto/verify_noflower.py). Same points as NoFlowerAutoBase.GARDEN_TO_S2: same time, 3.98 in clear.
+    static final Pose[] GARDEN_TO_TOP = {redPose(45.55, 43.62, 0), redPose(1.64, 108.37, 0)};
     static final Pose[] TOP_TO_LEFT = {redPose(18.10, 117.80, 0), redPose(18.24, 48.34, 0)};
     static final Pose[] LEFT_TO_TOP = {redPose(15.45, 67.38, 0), redPose(25.05, 116.75, 0)};
     static final Pose[] TOP_TO_TOPFLOWER = {redPose(53.40, 118.27, 0), redPose(45.67, 117.88, 0)};

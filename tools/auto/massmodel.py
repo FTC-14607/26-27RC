@@ -1,4 +1,4 @@
-# 14607 field robot mass / CG model (CAD: "Chassis v0.22", copy "Claude mass analysis copy")
+# 14607 field robot mass / CG model (CAD: "Chassis v0.22", mass analysis copy)
 # Frame from the CAD: X = robot length (intake at low X), Y = side to side (centerline y=-8.6), Z = up, ground z~0.1
 # Wheel contact: X = 5.4 and 14.1 in, Y = -1.1 and -16.2 in (from the Wheel Core occurrences)
 import math

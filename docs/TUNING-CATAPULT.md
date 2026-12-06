@@ -43,7 +43,7 @@ Two new files. Nothing existing was changed: `TestFinal` and `RedUpAuto` still r
 Pull them with:
 `adb pull /sdcard/FIRST/catapult_shots.csv` and `adb pull /sdcard/FIRST/catapult_samples.csv`
 
-Send them to Claude to fit the real motor and band model.
+Share them with the code team to fit the real motor and band model.
 
 The last screen shows a summary. Take a photo of it.
 

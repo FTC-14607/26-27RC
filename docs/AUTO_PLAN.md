@@ -54,3 +54,33 @@ Auto total: about 26 s down to about 21 s. The time saved doesn't buy more tips 
 - **RedUpAuto bug (latest commit):** `instant(() -> robot.setCatapultPower(0.8));` after `waitForStart()` builds a command but never schedules it, so it does nothing. After `intake()`, the catapult is left holding at 0.8 through every drive (stall current the whole auto). CompAutoRed doesn't have either problem.
 - The hives can be driven UNDER (bottom of hive 30.6 in, legs only on the outside). Going S1 -> S2 straight under the red hive at x ~ 60 is 83 in instead of ~110 in. It's not used, because time isn't the limit and it's riskier with a tipping hive above.
 - If the top cell tips early (partner balls), the next up cell is the BOTTOM one again. The auto can't see that (no camera). Check where the balls are going in practice.
+
+## NO-FLOWER autos (Dec 5): `NoFlowerAutoBase` + Red/Blue Up/Down NO FLOWER
+For when the intake can't pull POLLEN from a FLOWER. The Alliance Autos above are unchanged.
+
+Balls without FLOWERS: 4 preload + 4 GARDEN = 8 per robot. Tip 1 takes 3. Tip 2 takes 8, so one robot
+can't do it alone; our 4 + the partner's 4 preload can (DOWN partner mode).
+
+| Route | Points if every shot goes in | Done at |
+|---|---|---|
+| UP solo | LEAVE 3 + TIP 20 + PARK 5 = 28, and 4-5 POLLEN already in the top cell for TELEOP | 13.9 s |
+| UP leave garden (partner runs DOWN partner) | 28 | 5.3 s |
+| DOWN solo | 28 (+ top cell head start) | 16.6 s |
+| DOWN partner (after the partner's TIP 1) | 3 + 20 (TIP 2: our 8 into the top cell) + 5 = 28 for us, 48 alliance with the partner's tip 1 | 17.6 s |
+
+If the cup holds fewer than 4 (`Catapult.BALLS_PER_SHOT`), the leftover preload is fired into the top
+cell before the GARDEN (never hold 5, G407), adding ~6 s. Slowest route then: DOWN solo, 23.1 s.
+
+Spare time goes to accuracy: every shot waits until the robot has stopped, and the GARDEN pickup
+sweeps (back out, slide 4 in, push in again).
+
+Paths: `tools/auto/safepaths.py` (exact footprint optimizer), checked by `tools/auto/verify_noflower.py`,
+which reads the Java file itself. Margins: >= 3.9 in from the hive frame, never under the hive,
+>= 1.9 in from FLOWERS (assumed 5 in deep), >= 1.4 in inside our half, both spin directions on 180° turns.
+Visualizer files: `tools/auto/NoFlower_*.pp`.
+
+### Found while checking (affects the ORIGINAL Alliance Autos, not changed)
+- `GARDEN_TO_TOP` (FULL routine) passes **0.1 in** from the hive frame leg with the exact footprint.
+  The old optimizer only spot-checked. Pedro's tracking error is 1-2 in, so this can clip the frame.
+  Safe replacement control points: (45.55, 43.62), (1.64, 108.37) (same time, 3.98 in clearance).
+- `DOWN_TO_BOTTOM` overlaps the assumed left-FLOWER box by ~2 in during its 180° spin.

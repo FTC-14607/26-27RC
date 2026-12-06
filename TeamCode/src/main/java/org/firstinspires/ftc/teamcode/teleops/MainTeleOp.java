@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.util.drive.SlewRateLimiter;
 import org.firstinspires.ftc.teamcode.mechanisms.Catapult;
 
 /**
- * NEW FILE (Dec 4 2026, Claude). Competition teleop.
+ * NEW FILE (Dec 4 2026). Competition teleop.
  *
  * Built from TestFinal (intake + catapult behavior) and DrivePedro (Pedro field-centric drive and
  * drive-to-shoot). Both were removed in the Dec 5 cleanup; they're still in git history if ever needed.
@@ -82,7 +82,7 @@ public class MainTeleOp extends LinearOpMode {
     //region constants
     private static final PoseFactory poses = PoseFactory.degrees();
 
-    // FIXED Dec 5 2026 (Claude): was DRIVER_FORWARD_DEG = 90 (+y). Wrong: the Competition Manual puts the
+    // FIXED Dec 5 2026: was DRIVER_FORWARD_DEG = 90 (+y). Wrong: the Competition Manual puts the
     // RED ALLIANCE AREA on the LEFT wall (G304: columns A-C are red), so red drivers look toward +x = 0 deg.
     // With 90, stick-up drove toward the drivers' LEFT. Blue drivers stand on the right wall: 180 deg.
     // (Checked in Pedro's ManualDrive.fieldCentric: stick-up drives toward field angle DRIVER_FORWARD_DEG.)
@@ -94,12 +94,12 @@ public class MainTeleOp extends LinearOpMode {
     public static double DRIVE_SCALE = 0.85;
     private static final double STICK_DEADBAND = 0.08;
 
-    // ADDED Dec 4 2026 (Claude): anti-jerk drive ramp, same idea as TestFinal (see SlewRateLimiter.java).
+    // ADDED Dec 4 2026: anti-jerk drive ramp, same idea as TestFinal (see SlewRateLimiter.java).
     // Was: stick -> follower.manual() directly; releasing the stick stopped the robot in one loop and,
     //      with Pedro's manualBrakeMode = true (BRAKE), the robot pitched forward.
     // Now: forward/strafe can only drop DRIVE_DECEL per second (~0.3 s from full to stopped).
     //      Lower DECEL if it still jerks, raise both if it feels sluggish, 100 = off.
-    // CHANGED Dec 5 2026 (Claude), from the CAD mass model (auto/massmodel.py, DirectionalRateLimiter.java):
+    // CHANGED Dec 5 2026, from the CAD mass model (auto/massmodel.py, DirectionalRateLimiter.java):
     // Was: DRIVE_DECEL = 3.0/s in stick space. At full speed that's ~155 in/s^2 of braking, right at this
     //      robot's tip point toward the intake (~147 in/s^2; battery is under the catapult motors).
     // Now: the ramp is applied in the ROBOT frame (after the field-centric rotation), and only acceleration
@@ -114,7 +114,7 @@ public class MainTeleOp extends LinearOpMode {
     public static double TURN_ACCEL = 6.0;
     public static double TURN_DECEL = 5.0;
 
-    // ADDED Dec 5 2026 (Claude): heading hold. The robot twists when it starts to strafe (front wheels drag more than
+    // ADDED Dec 5 2026: heading hold. The robot twists when it starts to strafe (front wheels drag more than
     // the back ones at low power). When the driver isn't turning, this holds the heading the robot had when the turn
     // stick was let go, using the Pinpoint heading.
     //   HEADING_KP          turn power per radian of error (0.35 rad = 20 deg -> 0.35 at KP 1.0). Twist not fixed? raise.

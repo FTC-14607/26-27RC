@@ -10,7 +10,7 @@ Everything shows up on the Driver Hub. Tuned numbers either save to the hub by t
 | 3 | **Tune: Catapult AUTO** | Encoder directions, swing range, top stop, lowest hold power, release angle, timer vs encoder | Battery drain (hold ~15 A → ~2 A), motor heat, shot consistency as the battery drops | Saves `/sdcard/FIRST/catapult_tune.txt` itself; see `TUNING-CATAPULT.md` |
 | 4 | **Main TeleOp**, intake power test | Try `INTAKE_POWER` 0.5 / 0.6 / 0.7 | Battery used by the intake | `teleops/MainTeleOp` |
 | 5 | **Tune: Pedro Path Check** | Times SHOOT and PARK drives, checks arrival accuracy | End-of-match park rumble coming too late | `PARK_WARNING_SECONDS` in `MainTeleOp` = park time + 2 s |
-| 6 | Drift test in **Main TeleOp** | Drive hard 2 min, press Y, measure the miss from the taped spot | Decides whether a camera is worth adding (under ~1 in / 2° = no) | send to Claude |
+| 6 | Drift test in **Main TeleOp** | Drive hard 2 min, press Y, measure the miss from the taped spot | Decides whether a camera is worth adding (under ~1 in / 2° = no) | share with the code team |
 | 7 | All 4 **Alliance Autos** on a field | Real paths near the hive legs and walls | Path clearance; watch **Blue Down's** start closest | `autos/AllianceAutoBase` |
 
 ## Protections already in the code

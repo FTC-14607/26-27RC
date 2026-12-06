@@ -152,7 +152,7 @@ if __name__ == '__main__':
             if best is None or tot < best[0]: best = (tot, p1, p2)
     print('coarse best', round(best[0], 2), 'phi1', round(math.degrees(best[1])), 'phi2', round(math.degrees(best[2])))
     tot, S1, S2, legs = plan(best[1], best[2], starts=8)
-    json.dump(dict(total=tot, S1=S1, S2=S2, legs=legs), open('/home/claude/auto/best_plan.json', 'w'))
+    json.dump(dict(total=tot, S1=S1, S2=S2, legs=legs), open('best_plan.json', 'w'))
     print('refined total', round(tot, 2))
     print('S1', [round(v, 2) for v in S1[:2]], round(math.degrees(S1[2]), 1), ' S2', [round(v, 2) for v in S2[:2]], round(math.degrees(S2[2]), 1))
     for l in legs:

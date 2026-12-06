@@ -1,4 +1,4 @@
-# Code changes, Dec 4 2026 (Claude)
+# Code changes, Dec 4 2026
 
 Nothing was committed or pushed. These are local changes in `~/StudioProjects/26-27RC`, so `git status` / `git diff` show exactly what changed. The tested files (`TestFinal`, `RedUpAuto`, `CheckmateBot`) are untouched, so you can always fall back to them.
 

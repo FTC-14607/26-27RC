@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.teleops;
+package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * NEW FILE (Dec 5 2026, Claude). The ONE auto. Four thin OpModes pick the alliance and start side:
+ * NEW FILE (Dec 5 2026). The ONE auto. Four thin OpModes pick the alliance and start side:
  *   Red/Blue Alliance Up/Down Auto (one small file each).
  * Was: one red-only auto. ("RedUpAuto" below = the team's old hand-made auto, removed Dec 5, in git history.) Every pose here is written for RED and turned into BLUE by
  * rotating 180 deg around the field center (the BIOBUZZ field is rotationally symmetric: hives, gardens,

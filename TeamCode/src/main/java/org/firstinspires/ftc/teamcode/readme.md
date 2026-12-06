@@ -16,6 +16,8 @@ mechanisms/    one class per mechanism, each a state machine with update() calle
 autos/         one file per starting spot (all real logic is in AllianceAutoBase)
   AllianceAutoBase       the auto: paths, shots, pickups, park. Written for red, mirrored for blue.
   RedAllianceUpAuto / RedAllianceDownAuto / BlueAllianceUpAuto / BlueAllianceDownAuto
+  NoFlowerAutoBase       the same 4 starts without FLOWER pickups (preload + GARDEN only)
+  Red/Blue Alliance Up/Down NoFlowerAuto
 
 teleops/
   MainTeleOp     the competition TeleOp (opens automatically after any auto)

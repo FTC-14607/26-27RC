@@ -144,7 +144,7 @@ public abstract class RobotBase {
     public static float clip(float num, float bound1, float bound2) {
         float high, low;
         if (bound1 < bound2) { low = bound1; high = bound2; }
-        // CHANGED (Dec 4 2026, Claude)
+        // CHANGED (Dec 4 2026)
         //   was: else { low = bound2; high = bound2; }
         //   now: else { low = bound2; high = bound1; }
         //   why: when bound1 > bound2 both low and high were set to bound2, so the float version

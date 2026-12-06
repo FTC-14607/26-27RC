@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.util.drive;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 /**
- * NEW FILE (Dec 4 2026, Claude). Limits how fast a value (a stick input or a motor power) is allowed
+ * NEW FILE (Dec 4 2026). Limits how fast a value (a stick input or a motor power) is allowed
  * to change, with a separate, gentler limit for slowing down than for speeding up.
  *
  * Why it exists: in the Dec 4 video the robot jerks forward when it stops. Letting go of the stick

@@ -25,7 +25,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class Constants {
     //save ending pose for teleop
     public static com.pedropathing.math.Pose savedPose = new com.pedropathing.math.Pose(56, 28.44, Math.toRadians(180));
-    // ADDED (Dec 4 2026, Claude)
+    // ADDED (Dec 4 2026)
     //   was: (nothing) teleop always trusted savedPose, even when no auto ran before it, so it used
     //        the made-up default above (x56 y28.44 facing 180) and field-centric drive pointed the wrong way.
     //   now: autos that save their end pose also set this to true; MainTeleOp only uses savedPose when
@@ -34,7 +34,7 @@ public class Constants {
     //        (after a
     //        robot restart it is false). For a trusted pose, run one of the 4 autos before Main TeleOp.
     public static boolean savedPoseFromAuto = false;
-    // ADDED Dec 5 2026 (Claude): which alliance the last auto ran as, so Main TeleOp mirrors its
+    // ADDED Dec 5 2026: which alliance the last auto ran as, so Main TeleOp mirrors its
     // shooting/park spots and field-centric "forward" for blue without anyone touching a setting.
     public static boolean savedIsRed = true;
     public static Follower create(HardwareMap h) {

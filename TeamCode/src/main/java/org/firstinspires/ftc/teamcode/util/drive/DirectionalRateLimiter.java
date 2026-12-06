@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.util.drive;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 /**
- * NEW FILE (Dec 5 2026, Claude). Like SlewRateLimiter, but the limit depends on which WAY the value
+ * NEW FILE (Dec 5 2026). Like SlewRateLimiter, but the limit depends on which WAY the value
  * is changing, not on whether it's speeding up or slowing down.
  *
  * Why: the CAD mass model (auto/massmodel.py) says this robot is nose-heavy. Battery under the catapult

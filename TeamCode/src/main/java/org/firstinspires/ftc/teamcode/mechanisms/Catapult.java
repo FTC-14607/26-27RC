@@ -50,17 +50,21 @@ public class Catapult {
     public static boolean USE_ENC_L = true, USE_ENC_R = true;
 
     public static double FIRE_POWER = 1.0;                // never voltage-scaled down
-    public static boolean HAS_TOP_STOP = true;            // tuner measures this
-    public static double TOP_ANGLE = 120;                 // deg, measured by tuner
-    public static double RELEASE_ANGLE = Double.NaN;      // only used when there is no top stop
+    public static boolean HAS_TOP_STOP = true;            // TUNED Dec 5: confirmed, the arm hits a hard stop
+    // TUNED Dec 5 2026 ("Tune: Catapult AUTO" at 12.1 V): was 120 (a guess). Now 69.3, the measured hard stop.
+    public static double TOP_ANGLE = 69.3;                // deg up from loaded; the ball leaves when the arm hits it
+    public static double RELEASE_ANGLE = Double.NaN;      // TUNED Dec 5: not used (hard stop releases the ball)
     public static double BRAKE_PULSE_POWER = 1.0;         // reverse pulse to stop the arm at RELEASE_ANGLE
     public static double BRAKE_PULSE_TIME = 0.06;
     public static double STOP_VEL = 40;                   // deg/s: "arm hit the stop"
-    public static double FIRE_TIMEOUT = 0.45;             // s
+    // TUNED Dec 5: was 0.45. Now 0.25 s: the empty swing takes 145 ms; 0.25 is the tuner's floor.
+    public static double FIRE_TIMEOUT = 0.25;             // s
     public static double COAST_TIME = 0.10;               // s, FLOAT after the shot before returning
 
     public static double SEAT_POWER = 0.6, SEAT_TIME = 0.06, HOME_TOL = 3;
-    public static double HOLD_POWER = 0.6, HOLD_KP = 0.03; // tuner finds HOLD_POWER
+    // TUNED Dec 5: HOLD_POWER was 0.6 (0.9 in the old TestFinal). Now 0.40, the lowest that holds the bands
+    // down (+ margin). Motor current ~6.3 A total, battery ~2.5 A instead of ~15 A at 0.9.
+    public static double HOLD_POWER = 0.40, HOLD_KP = 0.03;
     public static double HOME_POWER = 0.3, HOME_TIMEOUT = 2.5;
     public static double RETURN_POWER = 0.6, RETURN_SLOW_POWER = 0.25, RETURN_SLOW_ZONE = 15;
     public static double JAM_TIME = 0.08, JAM_MIN_DEG = 3;
@@ -350,7 +354,9 @@ public class Catapult {
     public static void loadTune() {
         File f = tuneFile();
         // no tune file yet = untuned robot: behave exactly like the old TestFinal shot (see header)
-        if (!f.exists()) { LEGACY_TIMED = true; HOLD_POWER = 0.9; return; }
+        // CHANGED Dec 5: the untimed fallback held at 0.9 (TestFinal). The tune proved 0.40 holds, so the
+        // fallback holds at 0.45 (a little margin, since this mode has no encoder correction).
+        if (!f.exists()) { LEGACY_TIMED = true; HOLD_POWER = 0.45; return; }
         LEGACY_TIMED = false;
         try (BufferedReader r = new BufferedReader(new FileReader(f))) {
             String line;
@@ -407,6 +413,8 @@ public class Catapult {
     // ---------- aiming help (filled by the tuner's distance sweep) ----------
     public static double SWEET_MIN = Double.NaN, SWEET_MAX = Double.NaN, SWEET_VOLTS = 12.8;
     public static double SPEED_A = Double.NaN, SPEED_B = Double.NaN;   // release speed (m/s) = A * volts + B
+    // TUNED Dec 5: 3 (3 balls 4.36 m/s, 2 balls 4.52 m/s; only 2-3 shots each). 4 was NOT tested: if all
+    // 4 preloads launch in one shot, set 4 (the NO FLOWER autos then skip the leftover-ball trip).
     public static int BALLS_PER_SHOT = 3;
 
     /**

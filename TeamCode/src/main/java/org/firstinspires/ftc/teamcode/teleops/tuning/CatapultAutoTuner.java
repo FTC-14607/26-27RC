@@ -239,6 +239,7 @@ public class CatapultAutoTuner extends LinearOpMode {
         int[] n = new int[4];
         for (int balls = 3; balls >= 2 && opModeIsActive(); balls--) {
             for (int i = 0; i < 3 && opModeIsActive(); i++) {
+                rehome();   // ADDED Dec 6: arm firmly down + re-zeroed before every load (see rehome())
                 if (!ask("Load " + balls + " balls (shot " + (i + 1) + "/3)", "A = fire, B = skip")) break;
                 Rec r = shoot("loaded", balls, Double.NaN, false);
                 if (r == null) break;
@@ -266,6 +267,7 @@ public class CatapultAutoTuner extends LinearOpMode {
             Catapult.RELEASE_ANGLE = a;
             int in = 0, cnt = 0;
             for (int i = 0; i < 2 && opModeIsActive(); i++) {
+                rehome();   // ADDED Dec 6: arm firmly down + re-zeroed before every load (see rehome())
                 if (!ask(String.format(Locale.US, "Angle %.0f: load %d balls", a, Catapult.BALLS_PER_SHOT), "A = fire, B = skip")) break;
                 Rec r = shoot("angle" + (int) a, Catapult.BALLS_PER_SHOT, Double.NaN, false);
                 if (r == null) break;
@@ -317,6 +319,7 @@ public class CatapultAutoTuner extends LinearOpMode {
                 if (t.seconds() > 0.5 && Math.hypot(p.x() - target.x(), p.y() - target.y()) < 0.75) break;
             }
             double dist = startDist + k * STEP_IN;
+            rehome();   // ADDED Dec 6: arm firmly down + re-zeroed before every load (see rehome())
             if (!ask(String.format(Locale.US, "%.0f in: load %d balls", dist, Catapult.BALLS_PER_SHOT), "A = fire, B = end sweep")) break;
             followerActive = false;               // stop driving during the shot (power budget)
             robot.drive(0, 0, 0);
@@ -486,6 +489,26 @@ public class CatapultAutoTuner extends LinearOpMode {
     private void show(String title, String... lines) { spin(title, lines); }
 
     private void waitA() { while (opModeIsActive()) { spin("Press A"); if (eA) return; } }
+
+    /**
+     * ADDED Dec 6: drive the arm into its bottom stop and re-zero, before asking for balls. Was: the load prompt
+     * trusted the encoder zero, and in stage 8 (long waits while measuring/entering the distance) the zero could
+     * creep up, so the tuner said "load" with the arm far from the bottom. Homing is physical, so it can't drift.
+     */
+    private void rehome() {
+        followerActive = false;
+        robot.drive(0, 0, 0);
+        cat.home();
+        ElapsedTime t = new ElapsedTime();
+        while (opModeIsActive() && cat.state() == Catapult.State.HOMING && t.seconds() < 3) spin("Pulling the arm down...");
+        if (cat.state() == Catapult.State.ERROR) {
+            show("ARM DIDN'T HOME", cat.error, "Check the arm can move. Press A to continue.");
+            waitA();
+            cat.error = "";
+            cat.markHomed();
+            cat.load();
+        }
+    }
 
     private void waitReady(double timeout) {
         ElapsedTime t = new ElapsedTime();

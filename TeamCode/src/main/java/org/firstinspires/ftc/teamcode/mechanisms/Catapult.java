@@ -47,7 +47,8 @@ public class Catapult {
     public static double TICKS_PER_DEG = 537.7 / 360.0;   // goBILDA 5203 312 RPM, at the output shaft
     public static double ARM_RADIUS_M = 0.229;            // pivot to far rod, Catapult v0.2 CAD
     public static double ENC_SIGN_L = 1, ENC_SIGN_R = 1;  // +1 = ticks rise when the arm goes down
-    public static boolean USE_ENC_L = true, USE_ENC_R = true;
+    // TUNED Dec 6: right encoder read DEAD in the tuner (+3 ticks vs +8 left). Team decision: left encoder only.
+    public static boolean USE_ENC_L = true, USE_ENC_R = false;
 
     public static double FIRE_POWER = 1.0;                // never voltage-scaled down
     public static boolean HAS_TOP_STOP = true;            // TUNED Dec 5: confirmed, the arm hits a hard stop
@@ -65,6 +66,9 @@ public class Catapult {
     // TUNED Dec 5: HOLD_POWER was 0.6 (0.9 in the old TestFinal). Now 0.40, the lowest that holds the bands
     // down (+ margin). Motor current ~6.3 A total, battery ~2.5 A instead of ~15 A at 0.9.
     public static double HOLD_POWER = 0.40, HOLD_KP = 0.03;
+    // ADDED Dec 6: extra power on top of HOLD_POWER while holding. HOLD_POWER is the tuner's "lowest that holds"
+    // (measured at 12.1 V); with no margin the bands could win as the battery drops. Arm creeps up? raise this.
+    public static double HOLD_MARGIN = 0.10;
     public static double HOME_POWER = 0.3, HOME_TIMEOUT = 2.5;
     public static double RETURN_POWER = 0.6, RETURN_SLOW_POWER = 0.25, RETURN_SLOW_ZONE = 15;
     public static double JAM_TIME = 0.08, JAM_MIN_DEG = 3;
@@ -198,7 +202,7 @@ public class Catapult {
             power(0);
 
         } else if (state == State.HOMING) {
-            power(Math.max(HOME_POWER, HOLD_POWER + 0.15));   // must beat the bands
+            power(Math.max(HOME_POWER, HOLD_POWER + HOLD_MARGIN + 0.15));   // must beat the bands (CHANGED Dec 6: + margin)
             if (t > 0.15 && Math.abs(vel) < 5) { if (stopCount++ > 5) { rezero(); homed = true; enter(State.HOLDING); } }
             else stopCount = 0;
             if (t > HOME_TIMEOUT) fail("homing timed out (arm not reaching a stop)");
@@ -211,9 +215,12 @@ public class Catapult {
 
         } else if (state == State.HOLDING) {
             zpb(DcMotor.ZeroPowerBehavior.BRAKE);
-            power(Range.clip(HOLD_POWER + Math.max(0, angle) * HOLD_KP, 0, 1));
-            // re-zero while firmly seated: stops encoder drift building up over a match
-            if (t > 0.3 && Math.abs(vel) < 3 && Math.abs(angle) < 1.5 && Math.abs(angle) > 0.3) rezero();
+            power(Range.clip(HOLD_POWER + HOLD_MARGIN + Math.max(0, angle) * HOLD_KP, 0, 1));
+            // FIXED Dec 6: was "re-zero whenever the arm sits still within 0.3-1.5 deg of zero". If the hold power
+            // couldn't quite beat the bands, the arm crept up ~1 deg, sat still, got re-zeroed THERE, crept up again,
+            // and so on: the "bottom" ratcheted upward and the arm stopped going all the way down. Now the zero can
+            // only move DOWN (arm is lower than we thought = real encoder drift), never up.
+            if (t > 0.3 && Math.abs(vel) < 3 && angle < -0.3 && angle > -1.5) rezero();
             if (updates % 8 == 0) checkStall();
 
         } else if (state == State.SEATING) {
@@ -411,7 +418,9 @@ public class Catapult {
     }
 
     // ---------- aiming help (filled by the tuner's distance sweep) ----------
-    public static double SWEET_MIN = Double.NaN, SWEET_MAX = Double.NaN, SWEET_VOLTS = 12.8;
+    // TUNED Dec 6 (distance sweep at 12.67 V): balls go in from 11-23 in, catapult pivot to the hive base along
+    // the floor. Aim for the middle (~17 in). Speed changes only 0.08 m/s per volt, so battery level barely matters.
+    public static double SWEET_MIN = 11, SWEET_MAX = 23, SWEET_VOLTS = 12.67;
     public static double SPEED_A = Double.NaN, SPEED_B = Double.NaN;   // release speed (m/s) = A * volts + B
     // TUNED Dec 5: 3 (3 balls 4.36 m/s, 2 balls 4.52 m/s; only 2-3 shots each). 4 was NOT tested: if all
     // 4 preloads launch in one shot, set 4 (the NO FLOWER autos then skip the leftover-ball trip).

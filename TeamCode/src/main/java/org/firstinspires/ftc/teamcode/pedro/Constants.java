@@ -60,10 +60,10 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(1.5851900896688147);
-        // y pod was tuned with the wrong sign (Pose test read -y when pushed left), so both the
-        // direction and the offset derived from it are flipped from the tuner's output
-        c.yPodOffset.set(0.6688940994382844);
+        c.xPodOffset.set(-4.92335101750892);
+        // The Pinpoint tuner gets the y pod's sign wrong on this robot (pushing left read -y), so the direction
+        // AND the offset are flipped from its output. Flip BOTH or spins will drift. Re-check after every re-tune.
+        c.yPodOffset.set(-5.587472390002152);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
@@ -72,38 +72,31 @@ public class Constants {
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.18211345669191825);
-                Controller secondaryTranslationalForward = Controller.proportional(0.06728605608647961);
-                Controller primaryTranslationalLateral = Controller.proportional(0.23714076355343183);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.0876171756150896);
+                Controller primaryTranslationalForward = Controller.proportional(0.3234195883654506);
+                Controller secondaryTranslationalForward = Controller.proportional(0.11949489597047214);
+                Controller primaryTranslationalLateral = Controller.proportional(0.5904306116152354);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.21814833439532538);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.01652884517832675));
-                c.brake.set(Controller.proportionalFeedforward(0.014049518401577737));
+                c.coast.set(Controller.proportionalFeedforward(0.018076946726892945));
+                c.brake.set(Controller.proportionalFeedforward(0.015365404717859002));
 
-                c.headingFeedback.set(Controller.proportional(3.088049665362645));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.03891665827944506, 0.011994782437393527));
+                c.headingFeedback.set(Controller.proportional(5.475720383271273));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.058889685221630544, 0.008320575672663734));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.044097678658938315, 0.0311163497959337));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.002886206347065391, 0.002799734654353717));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.08505789232906999, 0.06873171689333636));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0015870126077934263, 0.0012032235626847562));
 
-                c.maxAchievableForwardVelocity.set(60.83597659030469);
-                c.maxAchievableStrafeVelocity.set(51.80594137102797);
-                c.naturalForwardDeceleration.set(30.338565921058514);
-                c.naturalStrafeDeceleration.set(43.78673514855418);
+                c.maxAchievableForwardVelocity.set(57.70511302736726);
+                c.maxAchievableStrafeVelocity.set(42.88362459416888);
+                c.naturalForwardDeceleration.set(34.9847186731897);
+                c.naturalStrafeDeceleration.set(71.1610495526981);
 
-                // ADDED Dec 5 2026 (Claude): smoothness limits, from the CAD mass model (auto/massmodel.py).
-                // The robot is ~27.6 lb with its center of gravity 5.5 in up and only ~2.1 in behind the
-                // intake-side wheels (battery under the catapult motors, wheelbase 8.7 in). It starts to tip
-                // toward the intake side at ~0.38 g = ~147 in/s^2 of acceleration toward the BACK of the robot
-                // (braking while driving intake-first, or speeding up rear-first).
-                // Was: both unset (= Constraint.NONE = infinite), so a path could start at full power.
-                // Now: 60 in/s^2 (~40% of the tip point, no visible pitch). Units are in/s^2: Pedro compares
-                // maxDecelerationConstraint directly with naturalForwardDeceleration above.
-                // Still pitching? lower both. Feels slow off the line? raise maxAccelerationConstraint to 80.
-                c.maxAccelerationConstraint.set(60.0);
+                // maxAccelerationConstraint REMOVED: Foresight caps the target speed at (measured speed + accel * dt).
+                // From a standstill that's ~1 in/s, the feedforward power is ~0.02, friction wins, and the robot never
+                // starts moving (Line Test sat still). Don't add it back unless paths start from rest without it.
                 c.maxDecelerationConstraint.set(60.0);
             }
     );
